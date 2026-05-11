@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 /Users/salman/.claude/plugins/cache/ui-ux-pro-max-skill/ui-ux-pro-max/2.5.0/.claude/skills/ui-ux-pro-max/scripts/search.py \"restaurant ROI tracker analytics dashboard fintech dark professional\" --design-system -p \"KBC ROI Tracker\" -f markdown)",
+      "Bash(npm install *)",
+      "Bash(npx vite *)",
+      "Bash(node --check index.js)",
+      "Bash(node --check controllers/dashboardController.js)",
+      "Bash(node --check controllers/entryController.js)",
+      "Bash(xargs node --check)",
+      "Bash(make --version)",
+      "Bash(node seed.js)",
+      "Bash(node --check controllers/staffController.js)",
+      "Bash(node --check models/Staff.js)",
+      "Bash(node --check routes/staff.js)",
+      "Bash(npm run *)"
+    ]
+  }
+}
