@@ -3,6 +3,7 @@ import { useNavigate, useParams, Link } from 'react-router-dom';
 import { entriesApi, staffApi } from '@/shared/api/index';
 import { fmt, fmtDate, fmtDateInput, ACCOUNTS, ACCOUNT_LABELS, money } from '@/shared/utils/format';
 import { Plus, Trash2, CreditCard, ArrowLeft, Save, RefreshCw } from 'lucide-react';
+import ScrollableRegion from '@/shared/ui/ScrollableRegion';
 
 /* ── Stable components defined OUTSIDE — prevents remount on every keystroke ── */
 
@@ -252,6 +253,7 @@ export default function EntryFormPage() {
       {/* Purchase Cost */}
       <Section title="Purchase Cost">
         <p className="text-muted text-xs">Tap + Credit on any item to mark it as unpaid.</p>
+        <ScrollableRegion count={form.purchaseCost.length} innerClassName="p-2 space-y-2">
         {form.purchaseCost.map((item, i) => (
           <div key={i} className="border border-border rounded-lg p-3 space-y-2">
             <div className="flex gap-2 items-start">
@@ -276,11 +278,13 @@ export default function EntryFormPage() {
             )}
           </div>
         ))}
+        </ScrollableRegion>
         <button type="button" onClick={pcAdd} className="btn-ghost text-sm"><Plus size={15} /> Add item</button>
       </Section>
 
       {/* Royalty */}
       <Section title="Royalty / Management Fees">
+        <ScrollableRegion count={form.expenses.royaltyFees.length} innerClassName="p-2 space-y-2">
         {form.expenses.royaltyFees.map((item, i) => (
           <div key={i} className="border border-border rounded-lg p-3 space-y-2">
             <div className="flex gap-2">
@@ -295,6 +299,7 @@ export default function EntryFormPage() {
             </div>
           </div>
         ))}
+        </ScrollableRegion>
         <button type="button" onClick={() => arrAdd('royaltyFees', { label: 'Royalty / Mgt. Fee', amount: 0, fromAccount: '', isCredit: false, creditSettled: 0 })} className="btn-ghost text-sm">
           <Plus size={15} /> Add royalty fee
         </button>
@@ -319,6 +324,7 @@ export default function EntryFormPage() {
 
       {/* Marketing */}
       <Section title="Marketing">
+        <ScrollableRegion count={form.expenses.marketing.length} innerClassName="p-2 space-y-2">
         {form.expenses.marketing.map((item, i) => (
           <div key={i} className="border border-border rounded-lg p-3 space-y-2">
             <div className="flex gap-2">
@@ -333,6 +339,7 @@ export default function EntryFormPage() {
             </div>
           </div>
         ))}
+        </ScrollableRegion>
         <button type="button" onClick={() => arrAdd('marketing', { label: '', amount: 0, fromAccount: '', isCredit: false, creditSettled: 0 })} className="btn-ghost text-sm">
           <Plus size={15} /> Add marketing item
         </button>
@@ -344,8 +351,9 @@ export default function EntryFormPage() {
         {['cooked', 'raw'].map(type => (
           <div key={type}>
             <p className="text-muted-light text-sm font-medium mb-2 capitalize">{type} Food</p>
+            <ScrollableRegion count={form.expenses.foodWastage[type].length} innerClassName="p-2 space-y-2">
             {form.expenses.foodWastage[type].map((item, i) => (
-              <div key={i} className="flex flex-wrap gap-2 mb-2 items-center">
+              <div key={i} className="flex flex-wrap gap-2 items-center">
                 <input type="text" placeholder="Food item" value={item.item}
                   onChange={e => fwUpd(type, i, { ...item, item: e.target.value })} className="input text-sm flex-1 min-w-[120px]" />
                 <div className="w-24">
@@ -359,6 +367,7 @@ export default function EntryFormPage() {
                 <button type="button" onClick={() => fwDel(type, i)} className="text-muted hover:text-danger p-1.5 cursor-pointer"><Trash2 size={14} /></button>
               </div>
             ))}
+            </ScrollableRegion>
             <button type="button" onClick={() => fwAdd(type)} className="btn-ghost text-sm mb-2"><Plus size={15} /> Add item</button>
           </div>
         ))}
@@ -366,6 +375,7 @@ export default function EntryFormPage() {
 
       {/* Other */}
       <Section title="Other Expenses">
+        <ScrollableRegion count={form.expenses.other.length} innerClassName="p-2 space-y-2">
         {form.expenses.other.map((item, i) => (
           <div key={i} className="border border-border rounded-lg p-3 space-y-2">
             <div className="flex gap-2">
@@ -380,6 +390,7 @@ export default function EntryFormPage() {
             </div>
           </div>
         ))}
+        </ScrollableRegion>
         <button type="button" onClick={() => arrAdd('other', { label: '', amount: 0, fromAccount: '', isCredit: false, creditSettled: 0 })} className="btn-ghost text-sm">
           <Plus size={15} /> Add other
         </button>
@@ -428,30 +439,32 @@ export default function EntryFormPage() {
             </button>
           </div>
         </div>
-        <div className="overflow-x-auto rounded-lg border border-border">
-          <table className="w-full text-sm">
-            <thead className="bg-[rgba(139,92,246,0.08)]">
-              <tr>
-                {['Staff', 'Date', 'Account', 'Amount', 'Note'].map((h) => (
-                  <th key={h} className={`px-3 py-2 text-left text-xs font-medium text-muted ${h === 'Amount' ? 'text-right' : ''}`}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {staffRowsForDay.length === 0 ? (
-                <tr><td colSpan={5} className="px-3 py-6 text-center text-muted text-xs">No settlements for this date — record them under Staff → Settle</td></tr>
-              ) : staffRowsForDay.map((row, i) => (
-                <tr key={`${row.staffId}-${row.settlementId || i}`} className="border-t border-border/60">
-                  <td className="px-3 py-2 text-text">{row.staffName}</td>
-                  <td className="px-3 py-2 text-muted whitespace-nowrap">{fmtDate(row.date)}</td>
-                  <td className="px-3 py-2 text-muted capitalize">{ACCOUNT_LABELS[row.fromAccount] || row.fromAccount || '—'}</td>
-                  <td className="px-3 py-2 text-right font-mono">{fmt(row.amount)}</td>
-                  <td className="px-3 py-2 text-muted text-xs max-w-[200px]">{row.note || '—'}</td>
+        <ScrollableRegion count={staffRowsForDay.length} innerClassName="p-0">
+          <div className="overflow-x-auto rounded-lg border border-border">
+            <table className="w-full text-sm">
+              <thead className="sticky top-0 z-[1] bg-[rgba(139,92,246,0.12)] backdrop-blur-sm">
+                <tr>
+                  {['Staff', 'Date', 'Account', 'Amount', 'Note'].map((h) => (
+                    <th key={h} className={`px-3 py-2 text-left text-xs font-medium text-muted ${h === 'Amount' ? 'text-right' : ''}`}>{h}</th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {staffRowsForDay.length === 0 ? (
+                  <tr><td colSpan={5} className="px-3 py-6 text-center text-muted text-xs">No settlements for this date — record them under Staff → Settle</td></tr>
+                ) : staffRowsForDay.map((row, i) => (
+                  <tr key={`${row.staffId}-${row.settlementId || i}`} className="border-t border-border/60">
+                    <td className="px-3 py-2 text-text">{row.staffName}</td>
+                    <td className="px-3 py-2 text-muted whitespace-nowrap">{fmtDate(row.date)}</td>
+                    <td className="px-3 py-2 text-muted capitalize">{ACCOUNT_LABELS[row.fromAccount] || row.fromAccount || '—'}</td>
+                    <td className="px-3 py-2 text-right font-mono">{fmt(row.amount)}</td>
+                    <td className="px-3 py-2 text-muted text-xs max-w-[200px]">{row.note || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </ScrollableRegion>
         {((!isEdit && staffRowsForDay.length > 0) || (isEdit && (form.expenses?.salary || []).length > 0)) && (
           <div className="mt-3 rounded-lg border border-border px-3 py-2 space-y-1.5 text-xs">
             <p className="text-muted font-medium">{isEdit ? 'Salary saved on this entry — by account' : 'Will save — salary by account (from Staff)'}</p>

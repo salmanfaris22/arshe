@@ -5,6 +5,7 @@ import { fmt, fmtDate, ACCOUNT_LABELS, calcEntryTotals } from '@/shared/utils/fo
 import { ArrowLeft, Pencil, CreditCard } from 'lucide-react';
 import { useAuth } from '@/features/auth/AuthContext';
 import EntryDayReport from '@/shared/ui/EntryDayReport';
+import ScrollableRegion from '@/shared/ui/ScrollableRegion';
 
 const Row = ({ label, value, credit, mono = true }) => (
   <div className="flex justify-between py-2 border-b border-border/50 last:border-0">
@@ -85,6 +86,7 @@ export default function EntryDetailPage() {
       {/* Purchase */}
       {entry.purchaseCost?.length > 0 && (
         <Section title="Purchase Cost">
+          <ScrollableRegion count={entry.purchaseCost.length} innerClassName="px-1">
           {entry.purchaseCost.map((p, i) => (
             <div key={i} className="py-2 border-b border-border/50 last:border-0">
               <div className="flex justify-between">
@@ -100,6 +102,7 @@ export default function EntryDetailPage() {
               </div>
             </div>
           ))}
+          </ScrollableRegion>
         </Section>
       )}
 
@@ -121,35 +124,56 @@ export default function EntryDetailPage() {
 
       {entry.expenses?.royaltyFees?.length > 0 && (
         <Section title="Royalty / Management Fees">
+          <ScrollableRegion count={entry.expenses.royaltyFees.length} innerClassName="px-1">
           {entry.expenses.royaltyFees.map((r, i) => <Row key={i} label={r.label || 'Fee'} value={fmt(r.amount)} credit={r.isCredit ? (r.amount - (r.creditSettled||0)) : 0} />)}
+          </ScrollableRegion>
         </Section>
       )}
 
       {entry.expenses?.marketing?.length > 0 && (
         <Section title="Marketing">
+          <ScrollableRegion count={entry.expenses.marketing.length} innerClassName="px-1">
           {entry.expenses.marketing.map((m, i) => <Row key={i} label={m.label || 'Campaign'} value={fmt(m.amount)} credit={m.isCredit ? (m.amount - (m.creditSettled||0)) : 0} />)}
+          </ScrollableRegion>
         </Section>
       )}
 
       {(fw.cooked?.length > 0 || fw.raw?.length > 0) && (
         <Section title="Food Wastage">
-          {fw.cooked?.length > 0 && <><p className="text-muted-light text-xs font-medium mb-1">Cooked</p>{fw.cooked.map((f, i) => (
-            <Row key={i} label={`${f.item || '—'}${(f.qty ?? 0) > 0 ? ` · qty ${f.qty}` : ''}`} value={fmt(f.amount)} />
-          ))}</>}
-          {fw.raw?.length > 0 && <><p className="text-muted-light text-xs font-medium mt-2 mb-1">Raw</p>{fw.raw.map((f, i) => (
-            <Row key={i} label={`${f.item || '—'}${(f.qty ?? 0) > 0 ? ` · qty ${f.qty}` : ''}`} value={fmt(f.amount)} />
-          ))}</>}
+          {fw.cooked?.length > 0 && (
+            <>
+              <p className="text-muted-light text-xs font-medium mb-1">Cooked</p>
+              <ScrollableRegion count={fw.cooked.length} innerClassName="px-1">
+                {fw.cooked.map((f, i) => (
+                  <Row key={i} label={`${f.item || '—'}${(f.qty ?? 0) > 0 ? ` · qty ${f.qty}` : ''}`} value={fmt(f.amount)} />
+                ))}
+              </ScrollableRegion>
+            </>
+          )}
+          {fw.raw?.length > 0 && (
+            <>
+              <p className="text-muted-light text-xs font-medium mt-2 mb-1">Raw</p>
+              <ScrollableRegion count={fw.raw.length} innerClassName="px-1">
+                {fw.raw.map((f, i) => (
+                  <Row key={i} label={`${f.item || '—'}${(f.qty ?? 0) > 0 ? ` · qty ${f.qty}` : ''}`} value={fmt(f.amount)} />
+                ))}
+              </ScrollableRegion>
+            </>
+          )}
         </Section>
       )}
 
       {entry.expenses?.other?.length > 0 && (
         <Section title="Other">
+          <ScrollableRegion count={entry.expenses.other.length} innerClassName="px-1">
           {entry.expenses.other.map((o, i) => <Row key={i} label={o.label || 'Other'} value={fmt(o.amount)} credit={o.isCredit ? (o.amount - (o.creditSettled||0)) : 0} />)}
+          </ScrollableRegion>
         </Section>
       )}
 
       {entry.expenses?.salary?.length > 0 && (
         <Section title="Salary Payments">
+          <ScrollableRegion count={entry.expenses.salary.length} innerClassName="px-1">
           {entry.expenses.salary.map((s, i) => (
             <div key={i} className="py-2 border-b border-border/50 last:border-0 flex justify-between">
               <div>
@@ -162,6 +186,7 @@ export default function EntryDetailPage() {
               </div>
             </div>
           ))}
+          </ScrollableRegion>
         </Section>
       )}
 

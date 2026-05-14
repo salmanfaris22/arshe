@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { dashboardApi } from '@/shared/api/index';
 import { fmt, fmtDate, FILTERS, calcEntryTotals } from '@/shared/utils/format';
 import AccountBalanceBreakdownModal from '@/shared/ui/AccountBalanceBreakdownModal';
+import ScrollableRegion from '@/shared/ui/ScrollableRegion';
 import {
   TrendingUp, TrendingDown, DollarSign, CreditCard, Users,
   Package, Eye, Plus, AlertCircle, ArrowUpRight, X
@@ -199,12 +200,14 @@ export default function DashboardPage() {
                 <span className="font-mono text-text">{fmt(d.cardDetails.expenses?.purchaseCost)}</span>
               </div>
               <p className="text-xs text-muted uppercase tracking-wide pt-2">Indirect (by category)</p>
+              <ScrollableRegion count={(d.cardDetails.expenses?.indirectLines || []).length} innerClassName="px-0">
               {(d.cardDetails.expenses?.indirectLines || []).map((row) => (
                 <div key={row.label} className="flex justify-between border-b border-border/40 py-1.5 pl-2">
                   <span className="text-muted-light text-xs">{row.label}</span>
                   <span className="font-mono text-sm" style={{ color: 'var(--color-danger)' }}>{fmt(row.value)}</span>
                 </div>
               ))}
+              </ScrollableRegion>
               <div className="flex justify-between pt-2 font-semibold text-text">
                 <span>Total expenses</span>
                 <span className="font-mono">{fmt(d.cardDetails.expenses?.total)}</span>

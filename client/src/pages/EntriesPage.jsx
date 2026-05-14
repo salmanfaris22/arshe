@@ -13,6 +13,7 @@ import { useAuth } from '@/features/auth/AuthContext';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
 import EntryDayReport from '@/shared/ui/EntryDayReport';
 import AccountBalanceBreakdownModal from '@/shared/ui/AccountBalanceBreakdownModal';
+import ScrollableRegion from '@/shared/ui/ScrollableRegion';
 
 const periodLabel = (filter, custom) => {
   const f = FILTERS.find((x) => x.value === filter);
@@ -341,9 +342,10 @@ export default function EntriesPage() {
                     {fw.length === 0 ? (
                       <p className="text-xs text-muted">No wastage lines</p>
                     ) : (
+                      <ScrollableRegion count={fw.length} innerClassName="p-0">
                       <div className="overflow-x-auto rounded-lg border border-border">
                         <table className="w-full text-xs">
-                          <thead className="bg-[rgba(139,92,246,0.08)]">
+                          <thead className="sticky top-0 z-[1] bg-[rgba(139,92,246,0.12)]">
                             <tr>
                               {['Type', 'Item', 'Qty', 'Amount'].map((h) => (
                                 <th key={h} className={`px-3 py-2 text-left font-medium text-muted ${h === 'Amount' ? 'text-right' : ''}`}>{h}</th>
@@ -362,6 +364,7 @@ export default function EntriesPage() {
                           </tbody>
                         </table>
                       </div>
+                      </ScrollableRegion>
                     )}
                   </div>
                   <div className="pt-2">
@@ -448,9 +451,10 @@ export default function EntriesPage() {
                         {fw.length === 0 ? (
                           <p className="text-xs text-muted">No lines recorded</p>
                         ) : (
+                          <ScrollableRegion count={fw.length} innerClassName="p-0">
                           <table className="w-full max-w-xl text-xs border border-border rounded-lg overflow-hidden">
                             <thead>
-                              <tr className="bg-[rgba(0,0,0,0.2)]">
+                              <tr className="sticky top-0 z-[1] bg-[rgba(0,0,0,0.35)] backdrop-blur-sm">
                                 {['Type', 'Item', 'Qty', 'Amount'].map((h) => (
                                   <th key={h} className={`px-3 py-1.5 text-left text-muted ${h === 'Amount' ? 'text-right' : ''}`}>{h}</th>
                                 ))}
@@ -467,6 +471,7 @@ export default function EntriesPage() {
                               ))}
                             </tbody>
                           </table>
+                          </ScrollableRegion>
                         )}
                       </td>
                     </tr>

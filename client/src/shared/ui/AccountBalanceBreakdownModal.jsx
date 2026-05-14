@@ -1,5 +1,6 @@
 import { fmt, fmtDate, ACCOUNT_LABELS } from '@/shared/utils/format';
 import { X } from 'lucide-react';
+import ScrollableRegion from '@/shared/ui/ScrollableRegion';
 
 /**
  * @param {object} props
@@ -40,24 +41,27 @@ export default function AccountBalanceBreakdownModal({ open, accountKey, detail,
           <>
             <p className="text-xs text-muted">
               Ending balance is revenue credited to this account in the period, minus cash paid from this account
-              (purchases, indirect expenses, manual ROI salary lines), minus staff salary settlements dated in the period.
+              (purchases, indirect expenses, manual ROI salary lines), minus amounts settled on credited expenses
+              (vendor credit paid from this account), minus staff salary settlements dated in the period.
             </p>
             <Row label="Revenue credited to this account" value={detail.revenueIn} valueClass="text-success" prefix="+" />
             {detail.purchasePaid > 0 && (
               <Row label="Purchase & vendors (paid from this account)" value={detail.purchasePaid} valueClass="text-danger" prefix="−" />
             )}
+            <ScrollableRegion count={(detail.indirectLines || []).length} innerClassName="px-0">
             {(detail.indirectLines || []).map((row) => (
               <Row key={row.label} label={row.label} value={row.value} valueClass="text-danger" prefix="−" />
             ))}
+            </ScrollableRegion>
             {detail.manualSalaryPaid > 0 && (
               <Row label="Salary on ROI entry (manual / not linked to Staff payment)" value={detail.manualSalaryPaid} valueClass="text-danger" prefix="−" />
             )}
             {(detail.salarySettlements || []).length > 0 && (
               <div className="pt-2">
                 <p className="text-xs font-medium text-muted uppercase tracking-wide mb-1">Staff salary settlements (from this account)</p>
-                <div className="rounded-lg border border-border overflow-hidden">
+                <ScrollableRegion count={detail.salarySettlements.length} innerClassName="p-0 rounded-lg border border-border overflow-hidden">
                   <table className="w-full text-xs">
-                    <thead className="bg-[rgba(139,92,246,0.08)]">
+                    <thead className="sticky top-0 z-[1] bg-[rgba(139,92,246,0.12)] backdrop-blur-sm">
                       <tr>
                         {['Staff', 'Date', 'Note', 'Amount'].map((h) => (
                           <th key={h} className={`px-2 py-1.5 text-left font-medium text-muted ${h === 'Amount' ? 'text-right' : ''}`}>
@@ -77,7 +81,7 @@ export default function AccountBalanceBreakdownModal({ open, accountKey, detail,
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </ScrollableRegion>
                 <p className="text-xs text-muted mt-1">
                   Subtotal settlements: −
                   {fmt(detail.salarySettlements.reduce((sum, s) => sum + (Number(s.amount) || 0), 0))}

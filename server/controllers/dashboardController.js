@@ -116,19 +116,31 @@ exports.getSummary = async (req, res) => {
       expCredit        += ec;
       expCreditSettled += ecs;
 
-      // Deduct paid expenses from accounts + track per-account breakdown
+      // Deduct paid expenses from accounts + track per-account breakdown.
+      // Non-credit: full `amount` left the account when recorded.
+      // Credit: only `creditSettled` reduces the account (payments toward vendor credit).
       const deductTrack = (item, spendLabel) => {
-        if (!item || !item.fromAccount || item.isCredit) return;
+        if (!item || !item.fromAccount) return;
         const acct = item.fromAccount;
         if (accounts[acct] === undefined) return;
-        const amt = n(item.amount);
-        if (!amt) return;
-        accounts[acct] -= amt;
-        if (spendLabel === 'Purchase') acctBreak[acct].purchasePaid += amt;
-        else if (spendLabel === 'Salary (ROI, manual)') acctBreak[acct].manualSalaryPaid += amt;
+
+        let out = 0;
+        if (item.isCredit) {
+          const cap = n(item.amount);
+          out = Math.min(Math.max(n(item.creditSettled), 0), cap || Number.POSITIVE_INFINITY);
+          if (!out) return;
+        } else {
+          out = n(item.amount);
+          if (!out) return;
+        }
+
+        accounts[acct] -= out;
+        if (spendLabel === 'Purchase') acctBreak[acct].purchasePaid += out;
+        else if (spendLabel === 'Salary (ROI, manual)') acctBreak[acct].manualSalaryPaid += out;
         else {
           const m = acctBreak[acct].indirectPaidByLabel;
-          m[spendLabel] = (m[spendLabel] || 0) + amt;
+          const key = item.isCredit ? `Credit settled — ${spendLabel}` : spendLabel;
+          m[key] = (m[key] || 0) + out;
         }
       };
       e.purchaseCost.forEach((p) => deductTrack(p, 'Purchase'));

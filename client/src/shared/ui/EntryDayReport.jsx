@@ -1,4 +1,5 @@
 import { fmt, ACCOUNT_LABELS, calcEntryTotals, getEntryIndirectBreakdown, money } from '@/shared/utils/format';
+import ScrollableRegion from '@/shared/ui/ScrollableRegion';
 
 /**
  * Full P&L-style breakdown for one ROI entry (revenue by account, purchase, every indirect line incl. salary & wastage).
@@ -56,7 +57,14 @@ export default function EntryDayReport({ entry, compact = false }) {
         {(entry?.purchaseCost || []).length === 0 ? (
           <p className="text-muted text-xs py-1">No purchase lines</p>
         ) : (
+          <ScrollableRegion count={(entry.purchaseCost || []).length} innerClassName="p-0">
           <table className={`w-full ${text}`}>
+            <thead className={`sticky top-0 z-[1] border-b border-border/60 ${compact ? 'text-[10px]' : 'text-xs'}`} style={{ background: 'var(--color-bg)' }}>
+              <tr>
+                <th className={`text-left text-muted font-medium py-2 ${th}`}>Item / vendor / account</th>
+                <th className={`text-right text-muted font-medium py-2 ${th}`}>Amount</th>
+              </tr>
+            </thead>
             <tbody>
               {(entry.purchaseCost || []).map((p, i) => (
                 <tr key={i} className="border-t border-border/50">
@@ -74,6 +82,7 @@ export default function EntryDayReport({ entry, compact = false }) {
               </tr>
             </tbody>
           </table>
+          </ScrollableRegion>
         )}
       </div>
 
@@ -82,7 +91,14 @@ export default function EntryDayReport({ entry, compact = false }) {
         {indirectLines.length === 0 ? (
           <p className="text-muted text-xs py-1">No indirect lines</p>
         ) : (
+          <ScrollableRegion count={indirectLines.length} innerClassName="p-0">
           <table className={`w-full ${text}`}>
+            <thead className={`sticky top-0 z-[1] border-b border-border/60 ${compact ? 'text-[10px]' : 'text-xs'}`} style={{ background: 'var(--color-bg)' }}>
+              <tr>
+                <th className={`text-left text-muted font-medium py-2 ${th}`}>Category</th>
+                <th className={`text-right text-muted font-medium py-2 ${th}`}>Amount</th>
+              </tr>
+            </thead>
             <tbody>
               {indirectLines.map((row) => (
                 <tr key={row.label} className="border-t border-border/50">
@@ -96,6 +112,7 @@ export default function EntryDayReport({ entry, compact = false }) {
               </tr>
             </tbody>
           </table>
+          </ScrollableRegion>
         )}
       </div>
 
